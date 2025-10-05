@@ -7,7 +7,10 @@ const Toolbar = ({
   currentPage, 
   totalPages, 
   scale,
-  backendStatus
+  backendStatus,
+  ocrMode,
+  onToggleOcr,
+  ocrBackendStatus
 }) => {
   const fileInputRef = useRef(null);
 
@@ -39,6 +42,26 @@ const Toolbar = ({
     }
   };
 
+  const getOcrStatusIcon = () => {
+    switch (ocrBackendStatus) {
+      case 'ready': return '🟢';
+      case 'offline': return '🔴';
+      case 'error': return '🟡';
+      case 'checking': return '⏳';
+      default: return '❓';
+    }
+  };
+
+  const getOcrStatusText = () => {
+    switch (ocrBackendStatus) {
+      case 'ready': return 'OCR Ready';
+      case 'offline': return 'OCR Offline';
+      case 'error': return 'OCR Error';
+      case 'checking': return 'Checking OCR...';
+      default: return 'Unknown';
+    }
+  };
+
   return (
     <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between shadow-sm">
       <div className="flex items-center space-x-4">
@@ -48,6 +71,21 @@ const Toolbar = ({
         >
           📁 Open PDF
         </button>
+        
+        {/* OCR Mode Toggle */}
+        <button
+          onClick={onToggleOcr}
+          disabled={ocrBackendStatus !== 'ready'}
+          className={`px-4 py-2 rounded-md text-sm font-medium transition-colors duration-200 ${
+            ocrMode 
+              ? 'bg-green-600 hover:bg-green-700 text-white' 
+              : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+          } ${ocrBackendStatus !== 'ready' ? 'opacity-50 cursor-not-allowed' : ''}`}
+          title={ocrBackendStatus === 'ready' ? 'Toggle OCR selection mode' : 'OCR backend not available'}
+        >
+          📐 {ocrMode ? 'Exit OCR' : 'Enable OCR'}
+        </button>
+        
         <input
           ref={fileInputRef}
           type="file"
@@ -64,10 +102,16 @@ const Toolbar = ({
           </span>
         )}
         
-        {/* Backend Status Indicator */}
-        <div className="flex items-center space-x-2">
-          <span className="text-xs">{getBackendStatusIcon()}</span>
-          <span className="text-xs text-gray-600">{getBackendStatusText()}</span>
+        {/* Backend Status Indicators */}
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
+            <span className="text-xs">{getBackendStatusIcon()}</span>
+            <span className="text-xs text-gray-600">{getBackendStatusText()}</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <span className="text-xs">{getOcrStatusIcon()}</span>
+            <span className="text-xs text-gray-600">{getOcrStatusText()}</span>
+          </div>
         </div>
       </div>
 
